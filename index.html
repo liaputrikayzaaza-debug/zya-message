@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For You ♡</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg-page, linear-gradient(135deg, #FFE4EC 0%, #FFD6E8 50%, #FFCCE1 100%));
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #5a3d5c;
+      overflow-x: hidden;
+    }
+.container { max-width: 380px; width: 100%; text-align: center; position: relative; z-index: 10; }
+.autoplay-wrap {
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+      border-radius: 50px; padding: 10px 22px; display: inline-flex;
+      align-items: center; gap: 12px; margin-bottom: 28px;
+      box-shadow: 0 4px 20px rgba(255, 107, 157, 0.2);
+    }
+.autoplay-wrap span { color: #FF6B9D; font-size: 11px; font-weight: 600; letter-spacing: 1.5px; }
+.switch { position: relative; width: 44px; height: 24px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #FFD6E8; transition:.3s; border-radius: 24px;
+    }
+.slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background-color: white; transition:.3s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    input:checked +.slider { background-color: #FF6B9D; }
+    input:checked +.slider:before { transform: translateX(20px); }
+.title {
+      font-family: 'Quicksand', sans-serif; font-size: 32px; font-weight: 700;
+      color: #FF6B9D; margin-bottom: 8px; text-shadow: 0 2px 15px rgba(255, 107, 157, 0.4);
+    }
+.subtitle {
+      font-size: 13px; color: #fff; margin-bottom: 28px; font-weight: 400;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+.heart-char {
+      font-size: 48px; margin-bottom: 16px; animation: float 3s ease-in-out infinite;
+      filter: drop-shadow(0 4px 12px rgba(255, 107, 157, 0.5));
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-12px) scale(1.05); }
+    }
+.voice-box {
+      background: var(--bg-box, rgba(255, 255, 255, 0.95));
+      background-size: cover;
+      background-position: center;
+      backdrop-filter: blur(20px);
+      border-radius: 28px; padding: 32px 28px;
+      box-shadow: 0 10px 40px rgba(255, 107, 157, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.9); margin-bottom: 24px; transition:.3s;
+    }
+.voice-box.playing {
+      box-shadow: 0 10px 50px rgba(255, 107, 157, 0.5), 0 0 80px rgba(255, 107, 157, 0.4);
+      transform: scale(1.02);
+    }
+.lever-text {
+      font-size: 17px; margin-bottom: 6px; font-weight: 600;
+      color: #FF6B9D; font-family: 'Quicksand', sans-serif;
+      text-shadow: 0 2px 8px rgba(255,255,255,0.9);
+    }
+.lever-subtext {
+      font-size: 12px; color: #c99bb0; margin-bottom: 28px;
+      text-shadow: 0 2px 8px rgba(255,255,255,0.9);
+    }
+.lever-container {
+      width: 200px; height: 200px; margin: 0 auto 20px; position: relative;
+      cursor: grab; user-select: none; touch-action: none;
+    }
+.lever-container:active { cursor: grabbing; }
+.lever-base {
+      width: 100%; height: 100%;
+      background: radial-gradient(circle, rgba(255,240,245,0.9) 0%, rgba(255,228,236,0.9) 100%);
+      border-radius: 50%; box-shadow: inset 0 0 30px rgba(255, 107, 157, 0.15);
+      position: relative; border: 3px solid rgba(255,214,232,0.9); overflow: hidden;
+    }
+.lever {
+      width: 140px; height: 12px;
+      background: linear-gradient(90deg, #C0C0C0 0%, #E8E8E8 50%, #C0C0C0 100%);
+      position: absolute; top: 50%; left: 50%;
+      transform-origin: 15px center;
+      transform: translate(-15px, -50%) rotate(0deg);
+      border-radius: 6px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2), inset 0 1px 2px rgba(255,255,255,0.5);
+      will-change: transform;
+    }
+.lever-handle {
+      width: 45px; height: 28px;
+      background: linear-gradient(135deg, #8B5A2B 0%, #A0522D 50%, #8B4513 100%);
+      border-radius: 14px;
+      position: absolute; right: -40px; top: 50%;
+      transform: translateY(-50%);
+      box-shadow: 0 4px 12px rgba(139, 69, 19, 0.5), inset 0 2px 4px rgba(255,255,255,0.3);
+    }
+.lever-joint {
+      width: 24px; height: 24px;
+      background: radial-gradient(circle, #E8E8E8 0%, #B0B0B0 100%);
+      border-radius: 50%;
+      position: absolute; left: 3px; top: 50%;
+      transform: translateY(-50%);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+    }
+.progress {
+      width: 100%; height: 5px; background: rgba(255,228,236,0.8); border-radius: 3px;
+      overflow: hidden; opacity: 0; transition:.3s;
+    }
+.progress.active { opacity: 1; }
+.progress-bar {
+      height: 100%; background: linear-gradient(90deg, #FF8FAB 0%, #FF6B9D 100%);
+      width: 0%; border-radius: 3px;
+    }
+.how-it-works {
+      background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px);
+      padding: 18px 20px; border-radius: 20px; font-size: 12px; color: #b88a9e;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+    }
+.how-it-works h3 { margin-bottom: 8px; font-size: 14px; color: #FF6B9D; font-weight: 600; }
+.confetti {
+      position: fixed; width: 10px; height: 10px; background: #FF6B9D;
+      animation: confetti-fall 3s linear forwards; pointer-events: none; z-index: 1000;
+    }
+    @keyframes confetti-fall {
+      to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="autoplay-wrap">
+      <span>AUTOPLAY</span>
+      <label class="switch">
+        <input type="checkbox" id="autoplayToggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <h1 class="title">For You ♡</h1>
+    <p class="subtitle">a little voice note just for you</p>
+
+    <div class="heart-char">💗</div>
+
+    <div class="voice-box" id="voiceBox">
+      <p class="lever-text">Spin the lever</p>
+      <p class="lever-subtext">to hear a message ♡</p>
+
+      <div class="lever-container" id="leverContainer">
+        <div class="lever-base">
+          <div class="lever" id="lever">
+            <div class="lever-joint"></div>
+            <div class="lever-handle"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress" id="progress">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="how-it-works">
+      <h3>✨ How it works</h3>
+      <p>puterin tuasnya baru deh kedengeran suara aku<br>jujur aku gabut banget pls</p>
+    </div>
+  </div>
+
+  <audio id="voiceAudio"></audio>
+
+  <script>
+    // ========== CONFIG - CUMA GANTI 2 INI DOANG ==========
+    const CONFIG = {
+      pageBackground: 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=800',
+      musicBoxBackground: 'https://i.imgur.com/M9BmLJr.jpeg', // 1. GANTI LINK GAMBAR BOX LU
+      audioUrl: 'https://files.catbox.moe/nq0309.m4a', // 2. GANTI LINK MP3 LU
+      title: 'For You ♡',
+      subtitle: 'a little voice note just from kayza, edisi gabuttt',
+      autoRotateSpeed: 2
+    };
+    // ========== END CONFIG ==========
+
+    document.body.style.setProperty('--bg-page', `url(${CONFIG.pageBackground})`);
+    document.getElementById('voiceBox').style.setProperty('--bg-box', `url(${CONFIG.musicBoxBackground})`);
+    document.querySelector('.title').textContent = CONFIG.title;
+    document.querySelector('.subtitle').textContent = CONFIG.subtitle;
+
+    const leverContainer = document.getElementById('leverContainer');
+    const lever = document.getElementById('lever');
+    const audio = document.getElementById('voiceAudio');
+    const voiceBox = document.getElementById('voiceBox');
+    const autoplayToggle = document.getElementById('autoplayToggle');
+    const progress = document.getElementById('progress');
+    const progressBar = document.getElementById('progressBar');
+
+    audio.preload = 'auto';
+    audio.src = CONFIG.audioUrl;
+    audio.load();
+
+    let isDragging = false;
+    let currentAngle = 0;
+    let targetAngle = 0;
+    let lastAngle = 0;
+    let velocity = 0;
+    let animationId = null;
+    let autoRotateId = null;
+
+    function getAngle(e) {
+      const rect = leverContainer.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const clientX = e.touches? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches? e.touches[0].clientY : e.clientY;
+      return Math.atan2(clientY - centerY, clientX - centerX) * 180 / Math.PI;
+    }
+
+    function animateLever() {
+      const diff = targetAngle - currentAngle;
+      velocity += diff * 0.2;
+      velocity *= 0.65;
+      currentAngle += velocity;
+      lever.style.transform = `translate(-15px, -50%) rotate(${currentAngle}deg)`;
+
+      if (Math.abs(velocity) > 0.01 || Math.abs(diff) > 0.1) {
+        animationId = requestAnimationFrame(animateLever);
+      } else {
+        animationId = null;
+      }
+    }
+
+    function startAutoRotate() {
+      stopAutoRotate();
+      autoRotateId = setInterval(() => {
+        if (!isDragging) {
+          targetAngle += CONFIG.autoRotateSpeed;
+          if (!animationId) animationId = requestAnimationFrame(animateLever);
+        }
+      }, 16);
+    }
+
+    function stopAutoRotate() {
+      if (autoRotateId) {
+        clearInterval(autoRotateId);
+        autoRotateId = null;
+      }
+    }
+
+    function startDrag(e) {
+      isDragging = true;
+      lastAngle = getAngle(e);
+      stopAutoRotate();
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+      audio.currentTime = audio.currentTime || 0;
+      const playPromise = audio.play();
+      if (playPromise!== undefined) {
+        playPromise.catch(err => console.log('Autoplay blocked:', err));
+      }
+      voiceBox.classList.add('playing');
+      progress.classList.add('active');
+      createConfetti();
+      e.preventDefault();
+    }
+
+    function drag(e) {
+      if (!isDragging) return;
+      const angle = getAngle(e);
+      let diff = angle - lastAngle;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      targetAngle += diff;
+      lastAngle = angle;
+
+      if (!animationId) animationId = requestAnimationFrame(animateLever);
+
+      if (audio.paused) {
+        audio.play().catch(err => console.log(err));
+      }
+    }
+
+    function endDrag() {
+      isDragging = false;
+      if (!audio.paused) {
+        audio.pause();
+        voiceBox.classList.remove('playing');
+      }
+      if (autoplayToggle.checked &&!audio.paused) {
+        startAutoRotate();
+      }
+    }
+
+    function createConfetti() {
+      const colors = ['#FF6B9D', '#FF8FAB', '#FFB6C1', '#FFD6E8', '#FFF0F5'];
+      for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+          const confetti = document.createElement('div');
+          confetti.className = 'confetti';
+          confetti.style.left = Math.random() * 100 + '%';
+          confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+          confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+          confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+          confetti.style.width = (Math.random() * 8 + 4) + 'px';
+          confetti.style.height = confetti.style.width;
+          document.body.appendChild(confetti);
+          setTimeout(() => confetti.remove(), 3000);
+        }, i * 30);
+      }
+    }
+
+    function playAudio() {
+      audio.play().catch(err => console.log('Play error:', err));
+      voiceBox.classList.add('playing');
+      progress.classList.add('active');
+      createConfetti();
+      if (autoplayToggle.checked) startAutoRotate();
+    }
+
+    audio.addEventListener('timeupdate', () => {
+      const percent = (audio.currentTime / audio.duration) * 100;
+      progressBar.style.width = percent + '%';
+    });
+
+    audio.addEventListener('ended', () => {
+      voiceBox.classList.remove('playing');
+      progress.classList.remove('active');
+      progressBar.style.width = '0%';
+      stopAutoRotate();
+    });
+
+    audio.addEventListener('pause', () => {
+      voiceBox.classList.remove('playing');
+      stopAutoRotate();
+    });
+
+    audio.addEventListener('play', () => {
+      voiceBox.classList.add('playing');
+      progress.classList.add('active');
+      if (autoplayToggle.checked &&!isDragging) startAutoRotate();
+    });
+
+    window.addEventListener('load', () => {
+      audio.load();
+      if (autoplayToggle.checked) {
+        setTimeout(() => playAudio(), 500);
+      }
+    });
+
+    autoplayToggle.addEventListener('change', () => {
+      if (autoplayToggle.checked) {
+        if (audio.paused) {
+          playAudio();
+        } else {
+          startAutoRotate();
+        }
+      } else {
+        stopAutoRotate();
+      }
+    });
+
+    leverContainer.addEventListener('mousedown', startDrag);
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('mouseup', endDrag);
+    leverContainer.addEventListener('touchstart', startDrag, {passive: false});
+    document.addEventListener('touchmove', drag, {passive: false});
+    document.addEventListener('touchend', endDrag);
+  </script>
+</body>
+  </html>
